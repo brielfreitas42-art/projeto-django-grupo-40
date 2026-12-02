@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+from django.core.exceptions import ValidationError
 from django.core.validators import MinLengthValidator, RegexValidator
 from django.db import models
 
@@ -22,7 +25,9 @@ class Bug(models.Model):
             RegexValidator(r"\S", "O título não pode conter apenas espaços."),
         ],
     )
-    descricao = models.TextField()
+    descricao = models.TextField(
+        validators=[RegexValidator(r"\S", "Informe a descrição do bug.")],
+    )
     sistema = models.CharField(
         max_length=100,
         validators=[RegexValidator(r"\S", "Informe o sistema afetado.")],
@@ -41,6 +46,21 @@ class Bug(models.Model):
 
     class Meta:
         ordering = ["-reportado_em", "-id"]
+
+    def clean_fields(self, exclude=None):
+        exclude = set(exclude or ())
+        if "titulo" not in exclude and isinstance(self.titulo, str):
+            self.titulo = self.titulo.strip()
+        if "tempo_estimado" not in exclude and isinstance(
+            self.tempo_estimado, (float, Decimal),
+        ):
+            # IntegerField converte frações para inteiro antes dos validators.
+            minutos = Decimal(str(self.tempo_estimado))
+            if not minutos.is_finite() or minutos != minutos.to_integral_value():
+                raise ValidationError({
+                    "tempo_estimado": "Informe uma quantidade inteira de minutos.",
+                })
+        super().clean_fields(exclude=exclude)
 
     def __str__(self):
         return self.titulo

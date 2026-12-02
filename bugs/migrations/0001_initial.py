@@ -17,7 +17,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('titulo', models.CharField(max_length=200, validators=[django.core.validators.MinLengthValidator(5), django.core.validators.RegexValidator('\\S', 'O título não pode conter apenas espaços.')])),
-                ('descricao', models.TextField()),
+                ('descricao', models.TextField(validators=[django.core.validators.RegexValidator('\\S', 'Informe a descrição do bug.')])),
                 ('sistema', models.CharField(max_length=100, validators=[django.core.validators.RegexValidator('\\S', 'Informe o sistema afetado.')])),
                 ('tempo_estimado', models.PositiveIntegerField(default=0, help_text='Estimativa em minutos; 0 indica que ainda não foi informada.')),
                 ('severidade', models.CharField(choices=[('baixa', 'Baixa'), ('media', 'Média'), ('alta', 'Alta'), ('critica', 'Crítica')], default='media', max_length=7)),

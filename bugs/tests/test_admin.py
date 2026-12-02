@@ -52,6 +52,7 @@ class BugAdminTests(TestCase):
                 self.assertIn(campo, form.errors)
 
     def test_data_somente_leitura(self):
+        self.assertIn("reportado_em", admin.site._registry[Bug].get_readonly_fields(None))
         form = self.formulario(reportado_em="2000-01-01T00:00:00Z")
         self.assertNotIn("reportado_em", form.fields)
         self.assertTrue(form.is_valid(), form.errors)

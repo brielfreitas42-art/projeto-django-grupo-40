@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.test import TestCase
@@ -32,7 +34,7 @@ class BugModelTests(TestCase):
         self.assertEqual(str(bug), "Erro ao salvar pedido")
 
     def test_titulo_invalido(self):
-        for titulo in ("", "erro", "     "):
+        for titulo in ("", "erro", "     ", "a    ", "  erro  "):
             with self.subTest(titulo=titulo):
                 with self.assertRaises(ValidationError) as erro:
                     self.novo_bug(titulo=titulo).full_clean()
@@ -41,6 +43,11 @@ class BugModelTests(TestCase):
     def test_titulo_com_cinco_caracteres(self):
         self.novo_bug(titulo="Falha").full_clean()
 
+    def test_titulo_sem_espacos_externos(self):
+        bug = self.novo_bug(titulo="  Erro no pedido  ")
+        bug.full_clean()
+        self.assertEqual(bug.titulo, "Erro no pedido")
+
     def test_sistema_invalido(self):
         for sistema in ("", "   ", "\t\n"):
             with self.subTest(sistema=sistema):
@@ -48,12 +55,32 @@ class BugModelTests(TestCase):
                     self.novo_bug(sistema=sistema).full_clean()
                 self.assertIn("sistema", erro.exception.message_dict)
 
+    def test_descricao_obrigatoria(self):
+        for descricao in ("", "   ", "\t\n"):
+            with self.subTest(descricao=descricao):
+                with self.assertRaises(ValidationError) as erro:
+                    self.novo_bug(descricao=descricao).full_clean()
+                self.assertIn("descricao", erro.exception.message_dict)
+
     def test_estimativa(self):
-        for minutos in (0, 120):
+        for minutos in (0, 120, 0.0, Decimal("120.0")):
             self.novo_bug(tempo_estimado=minutos).full_clean()
         with self.assertRaises(ValidationError) as erro:
             self.novo_bug(tempo_estimado=-1).full_clean()
         self.assertIn("tempo_estimado", erro.exception.message_dict)
+
+    def test_estimativa_nao_trunca_fracoes(self):
+        for minutos in (-0.5, 5.9, Decimal("-0.5"), Decimal("5.9"),
+                        float("nan"), float("inf")):
+            with self.subTest(minutos=minutos):
+                with self.assertRaises(ValidationError) as erro:
+                    self.novo_bug(tempo_estimado=minutos).full_clean()
+                self.assertIn("tempo_estimado", erro.exception.message_dict)
+
+    def test_validacao_respeita_campos_excluidos(self):
+        self.novo_bug(titulo="a", tempo_estimado=5.9).full_clean(
+            exclude=["titulo", "tempo_estimado"],
+        )
 
     def test_choices(self):
         for severidade in ("baixa", "media", "alta", "critica"):

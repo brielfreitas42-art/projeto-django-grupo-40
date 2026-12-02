@@ -7,8 +7,8 @@ Esta entrega contém o app Django `bugs`, com o modelo `Bug`, migration inicial,
 | Campo | Tipo e regra |
 | --- | --- |
 | id | Identificador inteiro automático (`BigAutoField`) |
-| titulo | Texto obrigatório de 5 a 200 caracteres; não aceita somente espaços |
-| descricao | Texto obrigatório |
+| titulo | Texto obrigatório de 5 a 200 caracteres, após remover espaços nas pontas |
+| descricao | Texto obrigatório; não aceita somente espaços |
 | sistema | Texto obrigatório de até 100 caracteres; não aceita somente espaços |
 | tempo_estimado | Inteiro não negativo, em minutos. Padrão `0`: estimativa ainda não informada |
 | severidade | `baixa`, `media`, `alta` ou `critica`. Padrão `media` |
@@ -56,6 +56,8 @@ bug.save()
 
 A equipe da API deverá validar os dados de entrada no serializer, incluindo título com pelo menos cinco caracteres e sistema não vazio. O modelo não implementa rotas ou respostas HTTP.
 
+Na validação do modelo, os espaços nas pontas do título são removidos, preservando os espaços internos. Estimativas fracionárias são rejeitadas antes da conversão do campo inteiro, evitando arredondamento silencioso.
+
 O enunciado prevê `/api/bugs/`, filtros `?severidade=`, `?status=` e `?sistema=`, e a ação `POST /api/bugs/{id}/corrigir/`. A ação deverá mudar o status para `corrigido` e retornar 409 quando o bug estiver fechado. Isso pertence à implementação da API, não à migration nem ao admin.
 
 ## Como executar os testes isolados
@@ -72,7 +74,7 @@ python -m venv .venv
 
 Em Linux/macOS, use `.venv/bin/python` no lugar de `.venv\Scripts\python.exe`.
 
-Os testes usam SQLite em memória e cobrem persistência, defaults, validações, choices, estimativa zero/negativa, data automática, ordenação, formulário, busca e filtros do admin. A migration inicial é aplicada na criação do banco de testes.
+Os testes usam SQLite em memória e cobrem persistência, defaults, validações, choices, estimativa zero/negativa/fracionária, data automática, ordenação, formulário, busca e filtros do admin. A migration inicial é aplicada na criação do banco de testes.
 
 `Projeto`, `Desenvolvedor` e `Comentario` aparecem no documento como prévia da Entrega 2 e não fazem parte desta etapa.
 
