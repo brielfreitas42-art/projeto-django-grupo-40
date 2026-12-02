@@ -1,6 +1,6 @@
 # Modelagem Grupo 40 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Entregar o app independente `bugs`, com modelo, migration, admin e testes, para o líder integrar.
 
@@ -42,24 +42,24 @@
 
 **Interfaces:** produz `bugs.models.Bug`, `bugs.apps.BugsConfig` e migration inicial. Configuração de teste usa `tests.settings` e não depende de `manage.py` do grupo.
 
-- [ ] Criar ambiente virtual ignorado e instalar a dependência de teste do arquivo requirements.
-- [ ] Criar app/configuração mínima e teste de registro antes do modelo: `assertIn('bug', apps.get_app_config('bugs').models)`.
-- [ ] Executar `.venv/Scripts/python.exe -m django test bugs.tests.test_models --settings=tests.settings -v 2`; conferir falha por modelo ainda ausente.
-- [ ] Implementar `Bug` com os campos e valores da spec. Adicionar testes de persistência, defaults, validações, choices, data e ordenação.
-- [ ] Gerar migration com `.venv/Scripts/python.exe -m django makemigrations bugs --settings=tests.settings`.
-- [ ] Executar testes do modelo e `makemigrations --check --dry-run --settings=tests.settings`; esperar suite verde e `No changes detected`.
-- [ ] Commit `feat(modelagem): adiciona modelo Bug e migracao inicial`, incluindo configuração e testes.
+- [x] Criar ambiente virtual ignorado e instalar a dependência de teste do arquivo requirements.
+- [x] Criar app/configuração mínima e teste de registro antes do modelo: `assertIn('bug', apps.get_app_config('bugs').models)`.
+- [x] Executar `.venv/Scripts/python.exe -m django test bugs.tests.test_models --settings=tests.settings -v 2`; conferir falha por modelo ainda ausente.
+- [x] Implementar `Bug` com os campos e valores da spec. Adicionar testes de persistência, defaults, validações, choices, data e ordenação.
+- [x] Gerar migration com `.venv/Scripts/python.exe -m django makemigrations bugs --settings=tests.settings`.
+- [x] Executar testes do modelo e `makemigrations --check --dry-run --settings=tests.settings`; esperar suite verde e `No changes detected`.
+- [x] Commit `feat(modelagem): adiciona modelo Bug e migracao inicial`, incluindo configuração e testes.
 
 ### Task 2: Admin e integração
 
 **Interfaces:** consome `Bug` da Task 1; produz registro em `admin.site`, documentação de integração e comandos reprodutíveis.
 
-- [ ] Criar teste de registro antes do admin: `assertIn(Bug, admin.site._registry)`; executar o teste e conferir falha.
-- [ ] Registrar `BugAdmin`: listagem com ID e campos da spec, filtros por severidade/status/sistema, busca por título/descrição/sistema e data readonly.
-- [ ] Testar configurações e formulário real do admin, incluindo título curto e sistema vazio.
-- [ ] Documentar unidade de estimativa, defaults, validators, instalação do app e migrations; separar claramente os comandos de teste da configuração compartilhada do líder.
-- [ ] Executar `.venv/Scripts/python.exe -m django test --settings=tests.settings -v 2`, `check` e `makemigrations --check --dry-run`; esperar testes sem falhas, sistema sem problemas e migrations sem diferenças.
-- [ ] Commit `feat(admin): configura cadastro de bugs e documenta integracao`.
+- [x] Criar teste de registro antes do admin: `assertIn(Bug, admin.site._registry)`; executar o teste e conferir falha.
+- [x] Registrar `BugAdmin`: listagem com ID e campos da spec, filtros por severidade/status/sistema, busca por título/descrição/sistema e data readonly.
+- [x] Testar configurações e formulário real do admin, incluindo título curto e sistema vazio.
+- [x] Documentar unidade de estimativa, defaults, validators, instalação do app e migrations; separar claramente os comandos de teste da configuração compartilhada do líder.
+- [x] Executar `.venv/Scripts/python.exe -m django test --settings=tests.settings -v 2`, `check` e `makemigrations --check --dry-run`; esperar testes sem falhas, sistema sem problemas e migrations sem diferenças.
+- [x] Commit `feat(admin): configura cadastro de bugs e documenta integracao`.
 
 ## Fechamento
 

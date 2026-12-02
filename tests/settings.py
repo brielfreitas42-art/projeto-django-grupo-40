@@ -25,6 +25,7 @@ TEMPLATES = [{
     ]},
 }]
 ROOT_URLCONF = "tests.urls"
+STATIC_URL = "/static/"
 USE_TZ = True
 TIME_ZONE = "America/Sao_Paulo"
 LANGUAGE_CODE = "pt-br"
