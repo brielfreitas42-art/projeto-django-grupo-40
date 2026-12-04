@@ -67,3 +67,170 @@ python manage.py createsuperuser
 | `severidade` | String | `baixa`, `media` (padrão), `alta` ou `critica` |
 | `status` | String | `novo` (padrão), `corrigindo`, `corrigido` ou `fechado` |
 | `reportado_em` | DateTime | Gerado automaticamente (somente leitura) |
+
+## Endpoints
+
+| Verbo | Rota | Descrição | Status |
+| --- | --- | --- | --- |
+| `GET` | `/api/bugs/` | Lista os bugs (filtros: `?severidade=`, `?status=`, `?sistema=`) | `200` |
+| `POST` | `/api/bugs/` | Cria um novo bug | `201` / `400` |
+| `GET` | `/api/bugs/{id}/` | Detalha um bug pelo ID | `200` / `404` |
+| `PUT` | `/api/bugs/{id}/` | Substitui todos os campos de um bug | `200` / `400` / `404` |
+| `PATCH` | `/api/bugs/{id}/` | Atualiza parcialmente um bug | `200` / `400` / `404` |
+| `DELETE` | `/api/bugs/{id}/` | Remove um bug | `204` / `404` |
+| `POST` | `/api/bugs/{id}/corrigir/` | Muda o status para `corrigido` (retorna `409` se estiver `fechado`) | `200` / `404` / `409` |
+| `GET` | `/api/bugs/resumo/` | Rota auxiliar com resumo dos bugs cadastrados | `200` |
+
+## Exemplos de requisição e resposta
+
+### Listar bugs (`GET /api/bugs/`)
+
+Também aceita filtros por query string, por exemplo: `GET /api/bugs/?severidade=alta&status=novo&sistema=Pagamentos`.
+
+Resposta (`200 OK`):
+
+```json
+[
+  {
+    "id": 1,
+    "titulo": "Erro ao finalizar checkout",
+    "descricao": "A tela trava ao gerar o pagamento via PIX.",
+    "sistema": "Pagamentos",
+    "tempo_estimado": 120,
+    "severidade": "alta",
+    "status": "novo",
+    "reportado_em": "2026-12-04T11:30:00-03:00"
+  }
+]
+```
+
+### Criar bug (`POST /api/bugs/`)
+
+Requisição:
+
+```json
+{
+  "titulo": "Erro ao finalizar checkout",
+  "descricao": "A tela trava ao gerar o pagamento via PIX.",
+  "sistema": "Pagamentos",
+  "tempo_estimado": 120,
+  "severidade": "alta"
+}
+```
+
+Resposta (`201 Created`):
+
+```json
+{
+  "id": 1,
+  "titulo": "Erro ao finalizar checkout",
+  "descricao": "A tela trava ao gerar o pagamento via PIX.",
+  "sistema": "Pagamentos",
+  "tempo_estimado": 120,
+  "severidade": "alta",
+  "status": "novo",
+  "reportado_em": "2026-12-04T11:30:00-03:00"
+}
+```
+
+### Detalhar bug (`GET /api/bugs/1/`)
+
+Resposta (`200 OK`):
+
+```json
+{
+  "id": 1,
+  "titulo": "Erro ao finalizar checkout",
+  "descricao": "A tela trava ao gerar o pagamento via PIX.",
+  "sistema": "Pagamentos",
+  "tempo_estimado": 120,
+  "severidade": "alta",
+  "status": "novo",
+  "reportado_em": "2026-12-04T11:30:00-03:00"
+}
+```
+
+### Substituir bug (`PUT /api/bugs/1/`)
+
+Requisição:
+
+```json
+{
+  "titulo": "Erro ao finalizar checkout no PIX",
+  "descricao": "Timeout na comunicação com o gateway ao gerar QR Code.",
+  "sistema": "Pagamentos",
+  "tempo_estimado": 90,
+  "severidade": "critica",
+  "status": "corrigindo"
+}
+```
+
+Resposta (`200 OK`):
+
+```json
+{
+  "id": 1,
+  "titulo": "Erro ao finalizar checkout no PIX",
+  "descricao": "Timeout na comunicação com o gateway ao gerar QR Code.",
+  "sistema": "Pagamentos",
+  "tempo_estimado": 90,
+  "severidade": "critica",
+  "status": "corrigindo",
+  "reportado_em": "2026-12-04T11:30:00-03:00"
+}
+```
+
+### Atualizar parcialmente (`PATCH /api/bugs/1/`)
+
+Requisição:
+
+```json
+{
+  "tempo_estimado": 60,
+  "status": "corrigindo"
+}
+```
+
+Resposta (`200 OK`):
+
+```json
+{
+  "id": 1,
+  "titulo": "Erro ao finalizar checkout no PIX",
+  "descricao": "Timeout na comunicação com o gateway ao gerar QR Code.",
+  "sistema": "Pagamentos",
+  "tempo_estimado": 60,
+  "severidade": "critica",
+  "status": "corrigindo",
+  "reportado_em": "2026-12-04T11:30:00-03:00"
+}
+```
+
+### Marcar como corrigido (`POST /api/bugs/1/corrigir/`)
+
+Resposta (`200 OK`):
+
+```json
+{
+  "id": 1,
+  "titulo": "Erro ao finalizar checkout no PIX",
+  "descricao": "Timeout na comunicação com o gateway ao gerar QR Code.",
+  "sistema": "Pagamentos",
+  "tempo_estimado": 60,
+  "severidade": "critica",
+  "status": "corrigido",
+  "reportado_em": "2026-12-04T11:30:00-03:00"
+}
+```
+
+Se o bug já estiver com `status` igual a `fechado`, a API retorna `409 Conflict`:
+
+```json
+{
+  "erro": "Não é possível corrigir um bug fechado."
+}
+```
+
+### Remover bug (`DELETE /api/bugs/1/`)
+
+Resposta: `204 No Content` (sem corpo).
