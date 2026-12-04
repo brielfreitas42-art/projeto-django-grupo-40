@@ -1,11 +1,13 @@
-from django.urls import path
-from .views import BugListCreateView, BugCorrigirView
+
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
+from .views import BugResumoView, BugViewSet
+
+router = DefaultRouter()
+router.register("bugs", BugViewSet, basename="bug")
 
 urlpatterns = [
-    path("bugs/", BugListCreateView.as_view(), name="bug-list-create"),
-    path(
-        "bugs/<int:pk>/corrigir/",
-        BugCorrigirView.as_view(),
-        name="bug-corrigir",
-    ),
+    path("bugs/resumo/", BugResumoView.as_view(), name="bug-resumo"),
+    path("", include(router.urls)),
 ]

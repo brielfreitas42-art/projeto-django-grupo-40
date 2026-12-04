@@ -1,5 +1,6 @@
-from django.shortcuts import get_object_or_404
-from rest_framework import generics, status
+
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -7,11 +8,12 @@ from .models import Bug
 from .serializers import BugSerializer
 
 
-class BugListCreateView(generics.ListCreateAPIView):
+class BugViewSet(viewsets.ModelViewSet):
     serializer_class = BugSerializer
+    queryset = Bug.objects.all()
 
     def get_queryset(self):
-        queryset = Bug.objects.all()
+        queryset = super().get_queryset()
 
         severidade = self.request.query_params.get("severidade")
         situacao = self.request.query_params.get("status")
@@ -28,14 +30,13 @@ class BugListCreateView(generics.ListCreateAPIView):
 
         return queryset
 
-
-class BugCorrigirView(APIView):
-    def post(self, request, pk):
-        bug = get_object_or_404(Bug, pk=pk)
+    @action(detail=True, methods=["post"])
+    def corrigir(self, request, pk=None):
+        bug = self.get_object()
 
         if bug.status == Bug.Status.FECHADO:
             return Response(
-                {"erro": "Não é possível corrigir um bug fechado."},
+                {"erro": "Nao e possivel corrigir um bug fechado."},
                 status=status.HTTP_409_CONFLICT,
             )
 
@@ -43,3 +44,19 @@ class BugCorrigirView(APIView):
         bug.save(update_fields=["status"])
 
         return Response(BugSerializer(bug).data)
+
+
+class BugResumoView(APIView):
+    def get(self, request):
+        total = Bug.objects.count()
+
+        por_status = {}
+        for status_value, status_label in Bug.Status.choices:
+            por_status[status_value] = Bug.objects.filter(
+                status=status_value
+            ).count()
+
+        return Response({
+            "total": total,
+            "por_status": por_status,
+        })

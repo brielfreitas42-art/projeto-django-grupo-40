@@ -9,15 +9,18 @@ class BugSerializer(serializers.ModelSerializer):
         max_length=200,
         trim_whitespace=True
     )
+
     descricao = serializers.CharField(
         allow_blank=False,
         trim_whitespace=True
     )
+
     sistema = serializers.CharField(
         max_length=100,
         allow_blank=False,
         trim_whitespace=True
     )
+
     tempo_estimado = serializers.IntegerField(
         min_value=0,
         required=False,
@@ -26,5 +29,14 @@ class BugSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Bug
-        fields = "__all__"
+        fields = [
+            "id",
+            "titulo",
+            "descricao",
+            "sistema",
+            "tempo_estimado",
+            "severidade",
+            "status",
+            "reportado_em",
+        ]
         read_only_fields = ["id", "reportado_em"]
