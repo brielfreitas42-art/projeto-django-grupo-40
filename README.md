@@ -234,3 +234,13 @@ Se o bug já estiver com `status` igual a `fechado`, a API retorna `409 Conflict
 ### Remover bug (`DELETE /api/bugs/1/`)
 
 Resposta: `204 No Content` (sem corpo).
+
+## Testes
+
+Os testes automatizados ficam em `bugs/tests/` (cobrindo model, admin, CRUD, validações, erros, filtros e ação de corrigir). Para executar:
+
+```bash
+python manage.py test
+```
+
+Consulte também `docs/modelagem.md` para detalhes da modelagem do app `bugs`.
