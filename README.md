@@ -244,3 +244,8 @@ python manage.py test
 ```
 
 Consulte também `docs/modelagem.md` para detalhes da modelagem do app `bugs`.
+
+## Entrega 2 - MySQL
+
+Consulte o [guia de configuracao do MySQL](docs/mysql.md)
+para inicializar o banco e executar os testes.
