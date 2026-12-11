@@ -1,9 +1,12 @@
 """Configurações do projeto Django do Grupo 40."""
 
 import os
+from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 # A chave padrão serve para rodar o projeto localmente.
 SECRET_KEY = os.environ.get(
@@ -53,10 +56,38 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+# Impede que a aplicacao utilize o usuario root
+if not os.getenv("DB_USER") or os.getenv("DB_USER").lower() == "root":
+    raise ImproperlyConfigured(
+        "Configure um usuario MySQL diferente de root."
+    )
+
+# Configuracao da conexao com o MySQL
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        # Driver de banco de dados utilizado pelo Django
+        "ENGINE": "django.db.backends.mysql",
+
+        # Nome do banco de dados
+        "NAME": os.getenv("DB_NAME"),
+
+        # Usuario comum do MySQL
+        "USER": os.getenv("DB_USER"),
+
+        # Senha carregada do arquivo .env
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+
+        # Endereco do servidor
+        "HOST": os.getenv("DB_HOST", "127.0.0.1"),
+
+        # Porta de conexao
+        "PORT": os.getenv("DB_PORT", "3306"),
+
+        # Codificacao e validacao dos dados
+        "OPTIONS": {
+            "charset": "utf8mb4",
+            "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
     }
 }
 
