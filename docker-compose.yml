@@ -1,0 +1,39 @@
+services:
+  db:
+    # Imagem oficial do MySQL
+    image: mysql:8.0
+
+    # Reinicia o container automaticamente
+    restart: unless-stopped
+
+    # Variaveis utilizadas na inicializacao do banco
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: America/Sao_Paulo
+
+    # Disponibiliza o MySQL apenas na maquina local
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+
+    # Armazena os dados de maneira persistente
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+
+    # Permite caracteres especiais, acentos e emojis
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+    # Verifica se o banco esta funcionando
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+# Volume persistente do banco de dados
+volumes:
+  mysql_data:
