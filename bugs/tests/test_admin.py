@@ -4,7 +4,7 @@ from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from bugs.models import Bug
+from bugs.models import Bug, Comentario, Desenvolvedor, Projeto
 
 
 class BugAdminTests(TestCase):
@@ -77,3 +77,18 @@ class BugAdminTests(TestCase):
                                            {filtro: valor})
                 self.assertEqual(resposta.status_code, 200)
                 self.assertEqual(list(resposta.context["cl"].result_list), [self.bug])
+
+    def test_busca_dos_novos_cadastros(self):
+        self.client.force_login(self.usuario)
+        projeto = Projeto.objects.create(nome="Loja")
+        autor = Desenvolvedor.objects.create(nome="Ana", email="ana@example.com")
+        comentario = Comentario.objects.create(
+            bug=self.bug, autor=autor, texto="Pedido duplicado",
+        )
+        for objeto, termo in ((projeto, "Loja"), (autor, "ana@"), (comentario, "Ana")):
+            with self.subTest(objeto=objeto):
+                url = reverse(f"admin:bugs_{objeto._meta.model_name}_changelist")
+                resposta = self.client.get(url, {"q": termo})
+                self.assertEqual(list(resposta.context["cl"].result_list), [objeto])
+                resposta = self.client.get(url, {"q": "inexistente"})
+                self.assertEqual(resposta.context["cl"].result_count, 0)
