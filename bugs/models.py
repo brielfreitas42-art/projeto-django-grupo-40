@@ -5,6 +5,39 @@ from django.core.validators import MinLengthValidator, RegexValidator
 from django.db import models
 
 
+class Projeto(models.Model):
+    nome = models.CharField(
+        max_length=100, unique=True,
+        validators=[RegexValidator(r"\S", "Informe o nome do projeto.")],
+    )
+    descricao = models.TextField(blank=True)
+    ativo = models.BooleanField(default=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["nome"]
+
+    def __str__(self):
+        return self.nome
+
+
+class Desenvolvedor(models.Model):
+    nome = models.CharField(
+        max_length=100,
+        validators=[RegexValidator(r"\S", "Informe o nome do desenvolvedor.")],
+    )
+    email = models.EmailField(unique=True)
+    ativo = models.BooleanField(default=True)
+    cadastrado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["nome", "id"]
+        verbose_name_plural = "desenvolvedores"
+
+    def __str__(self):
+        return f"{self.nome} ({self.email})"
+
+
 class Bug(models.Model):
     class Severidade(models.TextChoices):
         BAIXA = "baixa", "Baixa"
@@ -42,6 +75,13 @@ class Bug(models.Model):
     status = models.CharField(
         max_length=10, choices=Status.choices, default=Status.NOVO,
     )
+    projeto = models.ForeignKey(
+        Projeto, on_delete=models.PROTECT, related_name="bugs",
+        null=True, blank=True,
+    )
+    desenvolvedores = models.ManyToManyField(
+        Desenvolvedor, related_name="bugs", blank=True,
+    )
     reportado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -64,3 +104,23 @@ class Bug(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class Comentario(models.Model):
+    bug = models.ForeignKey(Bug, on_delete=models.CASCADE, related_name="comentarios")
+    autor = models.ForeignKey(
+        Desenvolvedor, on_delete=models.PROTECT, related_name="comentarios",
+    )
+    texto = models.TextField(
+        validators=[RegexValidator(r"\S", "Informe o texto do comentário.")],
+    )
+    interno = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["criado_em", "id"]
+        verbose_name = "comentário"
+
+    def __str__(self):
+        return f"{self.autor.nome} no bug #{self.bug_id}"
