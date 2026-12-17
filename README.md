@@ -76,18 +76,111 @@ python manage.py runserver
 
 A API fica disponível em `http://127.0.0.1:8000/api/bugs/`. Mais detalhes sobre a configuração do ambiente MySQL estão em `docs/mysql.md`.
 
-## Modelo principal (`Bug`)
+## Modelagem dos bugs
+
+Na Entrega 2, o banco passou a rodar em **MySQL 8.0** com 4 entidades: `Bug` (recurso principal), `Projeto`, `Desenvolvedor` e `Comentario`.
+
+### Diagrama ER
+
+```mermaid
+erDiagram
+    PROJETO |o--o{ BUG : agrupa
+    BUG }o--o{ DESENVOLVEDOR : atribuido
+    BUG ||--o{ COMENTARIO : recebe
+    DESENVOLVEDOR ||--o{ COMENTARIO : escreve
+    PROJETO {
+        bigint id PK
+        varchar nome UK
+        text descricao
+        boolean ativo
+        datetime criado_em
+    }
+    BUG {
+        bigint id PK
+        bigint projeto_id FK
+        varchar titulo
+        text descricao
+        varchar sistema
+        int tempo_estimado
+        varchar severidade
+        varchar status
+        datetime reportado_em
+    }
+    DESENVOLVEDOR {
+        bigint id PK
+        varchar nome
+        varchar email UK
+        boolean ativo
+        datetime cadastrado_em
+    }
+    COMENTARIO {
+        bigint id PK
+        bigint bug_id FK
+        bigint autor_id FK
+        text texto
+        boolean interno
+        datetime criado_em
+        datetime atualizado_em
+    }
+```
+
+### Entidades e campos
+
+**`Bug`** (ordenação padrão: `-reportado_em`, `-id`)
 
 | Campo | Tipo | Regras |
 | --- | --- | --- |
-| `id` | Integer | Gerado automaticamente (somente leitura) |
-| `titulo` | String (até 200) | Obrigatório, mínimo de 5 caracteres |
-| `descricao` | Text | Obrigatório |
-| `sistema` | String (até 100) | Obrigatório, não pode ser vazio |
-| `tempo_estimado` | Integer (>= 0) | Estimativa em minutos (padrão `0`) |
-| `severidade` | String | `baixa`, `media` (padrão), `alta` ou `critica` |
-| `status` | String | `novo` (padrão), `corrigindo`, `corrigido` ou `fechado` |
-| `reportado_em` | DateTime | Gerado automaticamente (somente leitura) |
+| `id` | BigAutoField (PK) | Gerado automaticamente (somente leitura) |
+| `titulo` | CharField (200) | Obrigatório, mínimo de 5 caracteres |
+| `descricao` | TextField | Obrigatório |
+| `sistema` | CharField (100) | Obrigatório, indica onde ocorreu a falha |
+| `tempo_estimado` | PositiveIntegerField | Estimativa em minutos (padrão `0`) |
+| `severidade` | CharField (choices) | `baixa`, `media` (padrão), `alta` ou `critica` |
+| `status` | CharField (choices) | `novo` (padrão), `corrigindo`, `corrigido` ou `fechado` |
+| `projeto` | ForeignKey (`Projeto`) | Opcional (`null=True`, `blank=True`), `on_delete=PROTECT` |
+| `desenvolvedores` | ManyToManyField (`Desenvolvedor`) | Opcional (`blank=True`), tabela intermediária `bugs_bug_desenvolvedores` |
+| `reportado_em` | DateTimeField | Gerado automaticamente (somente leitura) |
+
+**`Projeto`** (ordenação padrão: `nome`)
+
+| Campo | Tipo | Regras |
+| --- | --- | --- |
+| `id` | BigAutoField (PK) | Gerado automaticamente (somente leitura) |
+| `nome` | CharField (100) | Obrigatório e único (`unique=True`) |
+| `descricao` | TextField | Opcional (`blank=True`) |
+| `ativo` | BooleanField | Padrão `True` |
+| `criado_em` | DateTimeField | Gerado automaticamente (somente leitura) |
+
+**`Desenvolvedor`** (ordenação padrão: `nome`, `id`)
+
+| Campo | Tipo | Regras |
+| --- | --- | --- |
+| `id` | BigAutoField (PK) | Gerado automaticamente (somente leitura) |
+| `nome` | CharField (100) | Obrigatório |
+| `email` | EmailField | Obrigatório e único (`unique=True`) |
+| `ativo` | BooleanField | Padrão `True` |
+| `cadastrado_em` | DateTimeField | Gerado automaticamente (somente leitura) |
+
+**`Comentario`** (ordenação padrão: `criado_em`, `id`)
+
+| Campo | Tipo | Regras |
+| --- | --- | --- |
+| `id` | BigAutoField (PK) | Gerado automaticamente (somente leitura) |
+| `bug` | ForeignKey (`Bug`) | Obrigatório, `on_delete=CASCADE` |
+| `autor` | ForeignKey (`Desenvolvedor`) | Obrigatório, `on_delete=PROTECT` |
+| `texto` | TextField | Obrigatório |
+| `interno` | BooleanField | Padrão `False` |
+| `criado_em` | DateTimeField | Gerado automaticamente (somente leitura) |
+| `atualizado_em` | DateTimeField | Atualizado automaticamente (`auto_now=True`) |
+
+### Relacionamentos e regras de exclusão
+
+| Relação | Tipo | `related_name` | `on_delete` | Motivo |
+| --- | --- | --- | --- | --- |
+| `Bug.projeto` -> `Projeto` | 1:N (`ForeignKey`) | `bugs` | `PROTECT` | Impede excluir um projeto enquanto houver bugs vinculados a ele. |
+| `Bug.desenvolvedores` <-> `Desenvolvedor` | N:N (`ManyToManyField`) | `bugs` | Tabela intermediária | Permite atribuir vários desenvolvedores a um bug; ao remover um lado, só os vínculos são apagados. |
+| `Comentario.bug` -> `Bug` | 1:N (`ForeignKey`) | `comentarios` | `CASCADE` | Comentários só existem dentro de um bug, então são removidos junto com ele. |
+| `Comentario.autor` -> `Desenvolvedor` | 1:N (`ForeignKey`) | `comentarios` | `PROTECT` | Preserva a autoria do histórico; em vez de apagar, o desenvolvedor pode ser desativado (`ativo=False`). |
 
 ## Endpoints
 
@@ -265,59 +358,3 @@ python manage.py test
 ```
 
 Consulte também `docs/modelagem.md` para detalhes da modelagem do app `bugs`.
-
-
-### Modelagem dos bugs
-
-O projeto agrupa os bugs da equipe. O campo `sistema` continua indicando onde ocorreu a falha. Por exemplo, um bug do projeto Loja pode afetar o sistema de pagamentos.
-
-```mermaid
-erDiagram
-    PROJETO |o--o{ BUG : agrupa
-    BUG }o--o{ DESENVOLVEDOR : atribuido
-    BUG ||--o{ COMENTARIO : recebe
-    DESENVOLVEDOR ||--o{ COMENTARIO : escreve
-    PROJETO {
-        bigint id PK
-        varchar nome UK
-        text descricao
-        boolean ativo
-        datetime criado_em
-    }
-    BUG {
-        bigint id PK
-        bigint projeto_id FK
-        varchar titulo
-        text descricao
-        varchar sistema
-        int tempo_estimado
-        varchar severidade
-        varchar status
-        datetime reportado_em
-    }
-    DESENVOLVEDOR {
-        bigint id PK
-        varchar nome
-        varchar email UK
-        boolean ativo
-        datetime cadastrado_em
-    }
-    COMENTARIO {
-        bigint id PK
-        bigint bug_id FK
-        bigint autor_id FK
-        text texto
-        boolean interno
-        datetime criado_em
-        datetime atualizado_em
-    }
-```
-
-| Campo | Relação | O que acontece na exclusão |
-| --- | --- | --- |
-| `Bug.projeto` | Um projeto pode ter vários bugs. | `PROTECT` impede excluir um projeto enquanto houver bugs vinculados. |
-| `Bug.desenvolvedores` | Cada bug pode ter vários responsáveis e cada desenvolvedor pode atuar em vários bugs. | O Django remove os vínculos da tabela intermediária e mantém os registros do outro lado. |
-| `Comentario.bug` | Um bug pode receber vários comentários. | `CASCADE` remove os comentários junto com o bug. |
-| `Comentario.autor` | Um desenvolvedor pode escrever vários comentários. | `PROTECT` preserva a autoria. O cadastro pode ser desativado. |
-
-A migration `0002_relacionamentos` mantém os bugs antigos sem projeto e sem responsáveis até a equipe preencher esses campos. O Django cria a tabela `bugs_bug_desenvolvedores` para registrar as atribuições.
