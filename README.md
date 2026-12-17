@@ -249,3 +249,58 @@ Consulte também `docs/modelagem.md` para detalhes da modelagem do app `bugs`.
 
 Consulte o [guia de configuracao do MySQL](docs/mysql.md)
 para inicializar o banco e executar os testes.
+
+### Modelagem dos bugs
+
+O projeto agrupa os bugs da equipe. O campo `sistema` continua indicando onde ocorreu a falha. Por exemplo, um bug do projeto Loja pode afetar o sistema de pagamentos.
+
+```mermaid
+erDiagram
+    PROJETO |o--o{ BUG : agrupa
+    BUG }o--o{ DESENVOLVEDOR : atribuido
+    BUG ||--o{ COMENTARIO : recebe
+    DESENVOLVEDOR ||--o{ COMENTARIO : escreve
+    PROJETO {
+        bigint id PK
+        varchar nome UK
+        text descricao
+        boolean ativo
+        datetime criado_em
+    }
+    BUG {
+        bigint id PK
+        bigint projeto_id FK
+        varchar titulo
+        text descricao
+        varchar sistema
+        int tempo_estimado
+        varchar severidade
+        varchar status
+        datetime reportado_em
+    }
+    DESENVOLVEDOR {
+        bigint id PK
+        varchar nome
+        varchar email UK
+        boolean ativo
+        datetime cadastrado_em
+    }
+    COMENTARIO {
+        bigint id PK
+        bigint bug_id FK
+        bigint autor_id FK
+        text texto
+        boolean interno
+        datetime criado_em
+        datetime atualizado_em
+    }
+```
+
+| Campo | Relação | O que acontece na exclusão |
+| --- | --- | --- |
+| `Bug.projeto` | Um projeto pode ter vários bugs. | `PROTECT` impede excluir um projeto enquanto houver bugs vinculados. |
+| `Bug.desenvolvedores` | Cada bug pode ter vários responsáveis e cada desenvolvedor pode atuar em vários bugs. | O Django remove os vínculos da tabela intermediária e mantém os registros do outro lado. |
+| `Comentario.bug` | Um bug pode receber vários comentários. | `CASCADE` remove os comentários junto com o bug. |
+| `Comentario.autor` | Um desenvolvedor pode escrever vários comentários. | `PROTECT` preserva a autoria. O cadastro pode ser desativado. |
+
+A migration `0002_relacionamentos` mantém os bugs antigos sem projeto e sem responsáveis até a equipe preencher esses campos. O Django cria a tabela `bugs_bug_desenvolvedores` para registrar as atribuições.

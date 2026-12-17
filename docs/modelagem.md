@@ -1,6 +1,6 @@
 # Modelagem — Grupo 40: Bug Tracker
 
-Esta entrega contém o app Django `bugs`, com o modelo `Bug`, migration inicial, admin e testes. O app é independente da configuração do projeto, para o líder integrar com a parte da API.
+O app `bugs` reúne os modelos, as migrations e o cadastro no admin. Veja o [diagrama e as regras de exclusão](../README.md#modelagem-dos-bugs).
 
 ## Campos
 
@@ -21,7 +21,7 @@ As opções também estão disponíveis em `Bug.Severidade` e `Bug.Status`. A li
 
 ## Como integrar no projeto Django
 
-1. Instale o Django no ambiente virtual do projeto. Esta parte foi testada com Python 3.12.10 e Django 5.2.19; `requirements-modelagem.txt` limita os testes à série 5.2 LTS.
+1. Instale as dependências de `requirements.txt` para executar o projeto ou de `requirements-modelagem.txt` para testar com SQLite.
 2. No `settings.py` do projeto do grupo, acrescente `"bugs.apps.BugsConfig"` à lista `INSTALLED_APPS`, mantendo os apps e configurações já existentes.
 3. Na pasta que contém o `manage.py` criado pelo integrador, execute:
 
@@ -74,9 +74,9 @@ python -m venv .venv
 
 Em Linux/macOS, use `.venv/bin/python` no lugar de `.venv\Scripts\python.exe`.
 
-Os testes usam SQLite em memória e cobrem persistência, defaults, validações, choices, estimativa zero/negativa/fracionária, data automática, ordenação, formulário, busca e filtros do admin. A migration inicial é aplicada na criação do banco de testes.
+Os testes usam SQLite em memória e cobrem persistência, defaults, validações, choices, estimativa zero/negativa/fracionária, data automática, ordenação, formulário, busca e filtros do admin. As duas migrations são aplicadas no banco de testes.
 
-`Projeto`, `Desenvolvedor` e `Comentario` aparecem no documento como prévia da Entrega 2 e não fazem parte desta etapa.
+Os testes de relacionamentos conferem as atribuições de cada bug, a proteção do projeto e do autor, a exclusão dos comentários e a unicidade do nome do projeto e do e-mail do desenvolvedor.
 
 ## Referências
 
