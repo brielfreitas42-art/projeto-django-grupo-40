@@ -15,14 +15,29 @@ O projeto resolve o controle de bugs de uma equipe de desenvolvimento. Pela API 
 
 ## Como instalar e rodar
 
-Clone o repositório e acesse a pasta do projeto:
+Pré-requisitos: **Python 3**, **Docker** e **Docker Compose**.
+
+1. Clone o repositório e acesse a pasta do projeto:
 
 ```bash
 git clone [https://github.com/brielfreitas42-art/projeto-django-grupo-40.git](https://github.com/brielfreitas42-art/projeto-django-grupo-40.git)
 cd projeto-django-grupo-40
 ```
 
-Crie e ative o ambiente virtual:
+2. Crie o arquivo `.env` a partir do modelo (ajuste as senhas localmente; o `.env` não sobe para o Git):
+
+```bash
+cp .env.example .env
+```
+
+3. Suba o banco MySQL 8.0 com Docker e confirme se o container está `healthy`:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+4. Crie e ative o ambiente virtual:
 
 ```bash
 # Linux / macOS
@@ -34,26 +49,32 @@ python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-Instale as dependências:
+5. Instale as dependências (incluindo `mysqlclient` e `python-dotenv`):
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Aplique as migrations e inicie o servidor local:
+6. Aplique as migrations no MySQL e confirme que não há pendências:
 
 ```bash
 python manage.py migrate
-python manage.py runserver
+python manage.py makemigrations --check
 ```
 
-A API fica disponível em `http://127.0.0.1:8000/api/bugs/`.
-
-Para acessar o painel administrativo (`/admin/`), crie um superusuário local:
+7. Crie um superusuário local para acessar o Django Admin (`/admin/`):
 
 ```bash
 python manage.py createsuperuser
 ```
+
+8. Inicie o servidor local:
+
+```bash
+python manage.py runserver
+```
+
+A API fica disponível em `http://127.0.0.1:8000/api/bugs/`. Mais detalhes sobre a configuração do ambiente MySQL estão em `docs/mysql.md`.
 
 ## Modelo principal (`Bug`)
 
@@ -245,10 +266,6 @@ python manage.py test
 
 Consulte também `docs/modelagem.md` para detalhes da modelagem do app `bugs`.
 
-## Entrega 2 - MySQL
-
-Consulte o [guia de configuracao do MySQL](docs/mysql.md)
-para inicializar o banco e executar os testes.
 
 ### Modelagem dos bugs
 

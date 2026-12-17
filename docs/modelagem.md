@@ -82,4 +82,3 @@ Os testes de relacionamentos conferem as atribuições de cada bug, a proteção
 
 - [Tema do Grupo 40 no documento da turma](https://docs.google.com/document/d/1ULOwvVlCCKCV8mMq_2W9xoMcycaDqxS2Y9LNNdV08OM/edit).
 - [Validação de modelos no Django 5.2](https://docs.djangoproject.com/en/5.2/ref/models/instances/#validating-objects).
-- [Desenho aprovado](superpowers/specs/2026-12-02-modelagem-grupo40-design.md).
