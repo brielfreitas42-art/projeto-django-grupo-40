@@ -184,41 +184,100 @@ erDiagram
 
 ## Endpoints
 
+### Bugs (`/api/bugs/`)
+
 | Verbo | Rota | Descrição | Status |
 | --- | --- | --- | --- |
-| `GET` | `/api/bugs/` | Lista os bugs (filtros: `?severidade=`, `?status=`, `?sistema=`) | `200` |
-| `POST` | `/api/bugs/` | Cria um novo bug | `201` / `400` |
+| `GET` | `/api/bugs/` | Lista os bugs (filtros: `?severidade=`, `?status=`, `?sistema=`, `?projeto=`, `?desenvolvedor=`) | `200` |
+| `POST` | `/api/bugs/` | Cria um novo bug (aceita `projeto` e `desenvolvedores`) | `201` / `400` |
 | `GET` | `/api/bugs/{id}/` | Detalha um bug pelo ID | `200` / `404` |
 | `PUT` | `/api/bugs/{id}/` | Substitui todos os campos de um bug | `200` / `400` / `404` |
 | `PATCH` | `/api/bugs/{id}/` | Atualiza parcialmente um bug | `200` / `400` / `404` |
-| `DELETE` | `/api/bugs/{id}/` | Remove um bug | `204` / `404` |
+| `DELETE` | `/api/bugs/{id}/` | Remove um bug (remove comentários vinculados via `CASCADE`) | `204` / `404` |
 | `POST` | `/api/bugs/{id}/corrigir/` | Muda o status para `corrigido` (retorna `409` se estiver `fechado`) | `200` / `404` / `409` |
-| `GET` | `/api/bugs/resumo/` | Rota auxiliar com resumo dos bugs cadastrados | `200` |
+| `GET` | `/api/bugs/resumo/` | Retorna o total de bugs e a contagem por status | `200` |
+
+### Projetos (`/api/projetos/`)
+
+| Verbo | Rota | Descrição | Status |
+| --- | --- | --- | --- |
+| `GET` | `/api/projetos/` | Lista os projetos cadastrados | `200` |
+| `POST` | `/api/projetos/` | Cadastra um novo projeto | `201` / `400` |
+| `GET` | `/api/projetos/{id}/` | Detalha um projeto pelo ID | `200` / `404` |
+| `PUT` / `PATCH` | `/api/projetos/{id}/` | Atualiza um projeto | `200` / `400` / `404` |
+| `DELETE` | `/api/projetos/{id}/` | Remove um projeto (retorna `409` se houver bugs vinculados) | `204` / `404` / `409` |
+
+### Desenvolvedores (`/api/desenvolvedores/`)
+
+| Verbo | Rota | Descrição | Status |
+| --- | --- | --- | --- |
+| `GET` | `/api/desenvolvedores/` | Lista os desenvolvedores cadastrados | `200` |
+| `POST` | `/api/desenvolvedores/` | Cadastra um novo desenvolvedor | `201` / `400` |
+| `GET` | `/api/desenvolvedores/{id}/` | Detalha um desenvolvedor pelo ID | `200` / `404` |
+| `PUT` / `PATCH` | `/api/desenvolvedores/{id}/` | Atualiza um desenvolvedor | `200` / `400` / `404` |
+| `DELETE` | `/api/desenvolvedores/{id}/` | Remove um desenvolvedor (retorna `409` se houver comentários vinculados) | `204` / `404` / `409` |
+
+### Comentários (`/api/comentarios/`)
+
+| Verbo | Rota | Descrição | Status |
+| --- | --- | --- | --- |
+| `GET` | `/api/comentarios/` | Lista os comentários dos bugs | `200` |
+| `POST` | `/api/comentarios/` | Cria um comentário vinculado a um bug e a um autor | `201` / `400` |
+| `GET` | `/api/comentarios/{id}/` | Detalha um comentário pelo ID | `200` / `404` |
+| `PUT` / `PATCH` | `/api/comentarios/{id}/` | Atualiza um comentário | `200` / `400` / `404` |
+| `DELETE` | `/api/comentarios/{id}/` | Remove um comentário | `204` / `404` |
 
 ## Exemplos de requisição e resposta
 
-### Listar bugs (`GET /api/bugs/`)
+### Criar projeto (`POST /api/projetos/`)
 
-Também aceita filtros por query string, por exemplo: `GET /api/bugs/?severidade=alta&status=novo&sistema=Pagamentos`.
-
-Resposta (`200 OK`):
+Requisição:
 
 ```json
-[
-  {
-    "id": 1,
-    "titulo": "Erro ao finalizar checkout",
-    "descricao": "A tela trava ao gerar o pagamento via PIX.",
-    "sistema": "Pagamentos",
-    "tempo_estimado": 120,
-    "severidade": "alta",
-    "status": "novo",
-    "reportado_em": "2026-12-04T11:30:00-03:00"
-  }
-]
+{
+  "nome": "Loja Virtual",
+  "descricao": "Plataforma principal de e-commerce.",
+  "ativo": true
+}
 ```
 
-### Criar bug (`POST /api/bugs/`)
+Resposta (`201 Created`):
+
+```json
+{
+  "id": 1,
+  "nome": "Loja Virtual",
+  "descricao": "Plataforma principal de e-commerce.",
+  "ativo": true,
+  "criado_em": "2026-12-17T10:00:00-03:00"
+}
+```
+
+### Criar desenvolvedor (`POST /api/desenvolvedores/`)
+
+Requisição:
+
+```json
+{
+  "nome": "Ana Souza",
+  "email": "ana.souza@equipe.dev",
+  "ativo": true
+}
+```
+
+Resposta (`201 Created`):
+
+```json
+{
+  "id": 1,
+  "nome": "Ana Souza",
+  "email": "ana.souza@equipe.dev",
+  "ativo": true,
+  "cadastrado_em": "2026-12-17T10:05:00-03:00"
+}
+```
+
+### Criar bug com relacionamentos (`POST /api/bugs/`)
 
 Requisição:
 
@@ -228,7 +287,9 @@ Requisição:
   "descricao": "A tela trava ao gerar o pagamento via PIX.",
   "sistema": "Pagamentos",
   "tempo_estimado": 120,
-  "severidade": "alta"
+  "severidade": "alta",
+  "projeto": 1,
+  "desenvolvedores": [1]
 }
 ```
 
@@ -243,11 +304,61 @@ Resposta (`201 Created`):
   "tempo_estimado": 120,
   "severidade": "alta",
   "status": "novo",
-  "reportado_em": "2026-12-04T11:30:00-03:00"
+  "projeto": 1,
+  "desenvolvedores": [1],
+  "reportado_em": "2026-12-17T10:10:00-03:00"
 }
 ```
 
-### Detalhar bug (`GET /api/bugs/1/`)
+### Listar bugs com filtros (`GET /api/bugs/?projeto=1&desenvolvedor=1&severidade=alta`)
+
+Resposta (`200 OK`):
+
+```json
+[
+  {
+    "id": 1,
+    "titulo": "Erro ao finalizar checkout",
+    "descricao": "A tela trava ao gerar o pagamento via PIX.",
+    "sistema": "Pagamentos",
+    "tempo_estimado": 120,
+    "severidade": "alta",
+    "status": "novo",
+    "projeto": 1,
+    "desenvolvedores": [1],
+    "reportado_em": "2026-12-17T10:10:00-03:00"
+  }
+]
+```
+
+### Criar comentário (`POST /api/comentarios/`)
+
+Requisição:
+
+```json
+{
+  "bug": 1,
+  "autor": 1,
+  "texto": "Reproduzido em ambiente de homologação.",
+  "interno": false
+}
+```
+
+Resposta (`201 Created`):
+
+```json
+{
+  "id": 1,
+  "bug": 1,
+  "autor": 1,
+  "texto": "Reproduzido em ambiente de homologação.",
+  "interno": false,
+  "criado_em": "2026-12-17T10:15:00-03:00",
+  "atualizado_em": "2026-12-17T10:15:00-03:00"
+}
+```
+
+### Marcar bug como corrigido (`POST /api/bugs/1/corrigir/`)
 
 Resposta (`200 OK`):
 
@@ -259,81 +370,10 @@ Resposta (`200 OK`):
   "sistema": "Pagamentos",
   "tempo_estimado": 120,
   "severidade": "alta",
-  "status": "novo",
-  "reportado_em": "2026-12-04T11:30:00-03:00"
-}
-```
-
-### Substituir bug (`PUT /api/bugs/1/`)
-
-Requisição:
-
-```json
-{
-  "titulo": "Erro ao finalizar checkout no PIX",
-  "descricao": "Timeout na comunicação com o gateway ao gerar QR Code.",
-  "sistema": "Pagamentos",
-  "tempo_estimado": 90,
-  "severidade": "critica",
-  "status": "corrigindo"
-}
-```
-
-Resposta (`200 OK`):
-
-```json
-{
-  "id": 1,
-  "titulo": "Erro ao finalizar checkout no PIX",
-  "descricao": "Timeout na comunicação com o gateway ao gerar QR Code.",
-  "sistema": "Pagamentos",
-  "tempo_estimado": 90,
-  "severidade": "critica",
-  "status": "corrigindo",
-  "reportado_em": "2026-12-04T11:30:00-03:00"
-}
-```
-
-### Atualizar parcialmente (`PATCH /api/bugs/1/`)
-
-Requisição:
-
-```json
-{
-  "tempo_estimado": 60,
-  "status": "corrigindo"
-}
-```
-
-Resposta (`200 OK`):
-
-```json
-{
-  "id": 1,
-  "titulo": "Erro ao finalizar checkout no PIX",
-  "descricao": "Timeout na comunicação com o gateway ao gerar QR Code.",
-  "sistema": "Pagamentos",
-  "tempo_estimado": 60,
-  "severidade": "critica",
-  "status": "corrigindo",
-  "reportado_em": "2026-12-04T11:30:00-03:00"
-}
-```
-
-### Marcar como corrigido (`POST /api/bugs/1/corrigir/`)
-
-Resposta (`200 OK`):
-
-```json
-{
-  "id": 1,
-  "titulo": "Erro ao finalizar checkout no PIX",
-  "descricao": "Timeout na comunicação com o gateway ao gerar QR Code.",
-  "sistema": "Pagamentos",
-  "tempo_estimado": 60,
-  "severidade": "critica",
   "status": "corrigido",
-  "reportado_em": "2026-12-04T11:30:00-03:00"
+  "projeto": 1,
+  "desenvolvedores": [1],
+  "reportado_em": "2026-12-17T10:10:00-03:00"
 }
 ```
 
@@ -345,9 +385,23 @@ Se o bug já estiver com `status` igual a `fechado`, a API retorna `409 Conflict
 }
 ```
 
-### Remover bug (`DELETE /api/bugs/1/`)
+### Tentativa de exclusão protegida (`DELETE /api/projetos/1/` ou `DELETE /api/desenvolvedores/1/`)
 
-Resposta: `204 No Content` (sem corpo).
+Quando o registro está em uso (`on_delete=PROTECT`), a API impede a remoção e retorna `409 Conflict`:
+
+```json
+{
+  "erro": "Não é possível excluir um projeto que possui bugs vinculados."
+}
+```
+
+Para desenvolvedores com comentários vinculados:
+
+```json
+{
+  "erro": "Não é possível excluir um desenvolvedor que possui comentários vinculados."
+}
+```
 
 ## Testes
 
