@@ -182,6 +182,16 @@ erDiagram
 | `Comentario.bug` -> `Bug` | 1:N (`ForeignKey`) | `comentarios` | `CASCADE` | Comentários só existem dentro de um bug, então são removidos junto com ele. |
 | `Comentario.autor` -> `Desenvolvedor` | 1:N (`ForeignKey`) | `comentarios` | `PROTECT` | Preserva a autoria do histórico; em vez de apagar, o desenvolvedor pode ser desativado (`ativo=False`). |
 
+### Evidências no DBeaver
+
+**Tabelas criadas no MySQL (`bugtracker_db`):**
+
+![Tabelas no DBeaver](docs/dbeaver-tabelas.png)
+
+**Diagrama ER gerado pelo DBeaver (*View Diagram*):**
+
+![Diagrama ER no DBeaver](docs/dbeaver-diagrama.png)
+
 ## Endpoints
 
 ### Bugs (`/api/bugs/`)
