@@ -20,7 +20,7 @@ Pré-requisitos: **Python 3**, **Docker** e **Docker Compose**.
 1. Clone o repositório e acesse a pasta do projeto:
 
 ```bash
-git clone [https://github.com/brielfreitas42-art/projeto-django-grupo-40.git](https://github.com/brielfreitas42-art/projeto-django-grupo-40.git)
+git clone https://github.com/brielfreitas42-art/projeto-django-grupo-40.git
 cd projeto-django-grupo-40
 ```
 
