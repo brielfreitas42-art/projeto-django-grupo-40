@@ -1,6 +1,30 @@
 
 from rest_framework import serializers
-from .models import Bug
+from .models import Bug, Projeto, Desenvolvedor, Comentario
+
+
+class ProjetoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Projeto
+        fields = ["id", "nome", "descricao", "ativo", "criado_em"]
+        read_only_fields = ["id", "criado_em"]
+
+
+class DesenvolvedorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Desenvolvedor
+        fields = ["id", "nome", "email", "ativo", "cadastrado_em"]
+        read_only_fields = ["id", "cadastrado_em"]
+
+
+class ComentarioSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Comentario
+        fields = [
+            "id", "bug", "autor", "texto",
+            "interno", "criado_em", "atualizado_em"
+        ]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
 
 
 class BugSerializer(serializers.ModelSerializer):
@@ -37,6 +61,8 @@ class BugSerializer(serializers.ModelSerializer):
             "tempo_estimado",
             "severidade",
             "status",
+            "projeto",
+            "desenvolvedores",
             "reportado_em",
         ]
         read_only_fields = ["id", "reportado_em"]
