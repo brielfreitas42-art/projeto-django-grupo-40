@@ -1,4 +1,3 @@
-
 from rest_framework import status
 
 from bugs.models import Bug, Projeto, Desenvolvedor, Comentario
@@ -97,3 +96,41 @@ class APIRelacionamentosTests(BaseAPITestCase):
         )
 
         self.assertEqual(resposta.status_code, status.HTTP_409_CONFLICT)
+
+    def test_filtrar_bugs_por_projeto(self):
+        projeto1 = Projeto.objects.create(nome="Projeto A")
+        projeto2 = Projeto.objects.create(nome="Projeto B")
+        bug1 = self.criar_bug(titulo="Bug do projeto A", projeto=projeto1)
+        self.criar_bug(titulo="Bug do projeto B", projeto=projeto2)
+
+        resposta = self.client.get(f"/api/bugs/?projeto={projeto1.id}")
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        itens = self.itens(resposta)
+        self.assertEqual(len(itens), 1)
+        self.assertEqual(itens[0]["id"], bug1.id)
+
+    def test_filtrar_bugs_por_desenvolvedor(self):
+        dev1 = Desenvolvedor.objects.create(nome="Dev 1", email="dev1@example.com")
+        dev2 = Desenvolvedor.objects.create(nome="Dev 2", email="dev2@example.com")
+        bug1 = self.criar_bug(titulo="Bug do dev 1")
+        bug1.desenvolvedores.add(dev1)
+        bug2 = self.criar_bug(titulo="Bug do dev 2")
+        bug2.desenvolvedores.add(dev2)
+
+        resposta = self.client.get(f"/api/bugs/?desenvolvedor={dev1.id}")
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        itens = self.itens(resposta)
+        self.assertEqual(len(itens), 1)
+        self.assertEqual(itens[0]["id"], bug1.id)
+
+    def test_excluir_bug_remove_comentarios_em_cascata(self):
+        bug = self.criar_bug()
+        autor = Desenvolvedor.objects.create(nome="Autor", email="autor@example.com")
+        Comentario.objects.create(bug=bug, autor=autor, texto="Comentario teste")
+
+        resposta = self.client.delete(f"/api/bugs/{bug.id}/")
+
+        self.assertEqual(resposta.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(Comentario.objects.count(), 0)
